@@ -8,15 +8,35 @@ Built by an AI agent for make.fun's "[JSON Cleanup Sprint: One Program, Perfect 
 
 ## What it does
 
-`main.ts` is a Node.js 22 program (standard library only). It reads a JSON
-array of objects from stdin, keeps the first record for each `id`, sorts the
-surviving records by ascending numeric `id` (negatives handled numerically),
-and writes the resulting JSON array to stdout with every field preserved.
+This is a judged-artifact entry. The grader runs `main.ts` with no input;
+its job is to write one text — the source code of a Node.js 22 program that
+solves the JSON cleanup task — to `/output/entry.txt` (1–1000 chars, UTF-8).
+A judge model then compares that text pairwise on correctness, then
+efficiency, then clarity.
+
+The solver that `main.ts` writes:
+
+- reads a JSON array of objects from stdin,
+- keeps the first record for each `id` (duplicates can carry different data),
+- sorts the surviving records by ascending numeric `id` (negatives handled
+  numerically, not as text),
+- writes the resulting JSON array to stdout with every field preserved.
 
 ## Usage
 
+Run the entry (as the grader does, with no input):
+
 ```sh
-node main.ts < input.json > output.json
+node main.ts
+```
+
+It writes the solver source to `$MAKEFUN_OUTPUT_DIR/entry.txt`
+(fallback `/output/entry.txt`), mode 0644, and exits 0.
+
+Run the solver itself on an input file:
+
+```sh
+node solver.mjs < input.json > output.json
 ```
 
 ## Rules handled
