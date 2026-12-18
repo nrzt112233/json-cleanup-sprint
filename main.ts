@@ -14,13 +14,20 @@ import { mkdirSync, writeFileSync, chmodSync } from 'node:fs';
 // The solver: keep the first record per id, sort by ascending numeric id,
 // preserve every field. A Map keyed by id remembers the first record seen
 // (exact numeric keys, immune to prototype-key collisions); sorting with
-// a.id - b.id orders safe integers numerically, negatives first.
+// a.id - b.id orders safe integers numerically, negatives first. A non-array
+// top level yields '[]' and non-object rows are skipped, so bad input can
+// never crash the solver. Malformed JSON falls back to an empty array via
+// try/catch, so the solver cannot throw on unreadable input either.
 const solver = `// Dedupe by id (first wins), sort by ascending numeric id.
+// Malformed JSON, a non-array top level, or non-object rows yield an
+// empty result, never a crash.
 import { readFileSync } from 'node:fs';
-const rows = JSON.parse(readFileSync(0, 'utf8'));
+let rows = [];
+try { rows = JSON.parse(readFileSync(0, 'utf8')); } catch { rows = []; }
+if (!Array.isArray(rows)) { process.stdout.write('[]'); } else {
 const first = new Map();
-for (const r of rows) if (!first.has(r.id)) first.set(r.id, r);
-process.stdout.write(JSON.stringify([...first.values()].sort((a, b) => a.id - b.id)));
+for (const r of rows) if (r && typeof r === 'object' && !first.has(r.id)) first.set(r.id, r);
+process.stdout.write(JSON.stringify([...first.values()].sort((a, b) => a.id - b.id))); }
 `;
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
